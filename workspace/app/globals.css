@@ -56,6 +56,17 @@
   --chart-5: 340 75% 55%;
 }
 
+/* Font Variables */
+:root {
+  --font-sans: ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+  --font-mono: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  --color-red-500: oklch(.637 .237 25.331);
+  --color-green-500: oklch(.723 .219 149.579);
+  --color-gray-200: oklch(.928 .006 264.531);
+  --color-black: #000;
+  --color-white: #fff;
+}
+
 /* Base Styles */
 * {
   border-color: hsl(var(--border));
@@ -64,7 +75,7 @@
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans);
   line-height: 1.6;
 }
 
