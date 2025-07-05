@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { supabase } from '@/lib/supabase-admin';
 
 // Initialize Resend with API key from environment variables
 if (!process.env.RESEND_API_KEY) {
@@ -55,6 +56,21 @@ export async function POST(req: NextRequest) {
         Engineering Manager & AI Expert</p>
       `
     });
+
+    // Store the submission in Supabase
+    await supabase
+      .from('contact_submissions')
+      .insert([
+        {
+          name,
+          email,
+          company,
+          subject,
+          message,
+          project_type: projectType,
+          submitted_at: new Date().toISOString(),
+        }
+      ]);
 
     return NextResponse.json({ success: true });
   } catch (error) {
