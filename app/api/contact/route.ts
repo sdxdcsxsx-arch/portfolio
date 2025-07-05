@@ -22,7 +22,9 @@ export async function POST(req: NextRequest) {
 
     // Send notification email to you
     await resend.emails.send({
-      from: 'Contact Form <contact@krishnpal.com>',
+      from: process.env.NODE_ENV === 'production' 
+        ? 'Contact Form <contact@krishnpal.com>'
+        : 'onboarding@resend.dev',
       to: 'krishnpalchouhan@gmail.com',
       replyTo: email,
       subject: `[Portfolio Contact] ${subject}`,
@@ -39,7 +41,9 @@ export async function POST(req: NextRequest) {
 
     // Send auto-reply email
     await resend.emails.send({
-      from: 'Krishnpal Singh Chouhan <contact@krishnpal.com>',
+      from: process.env.NODE_ENV === 'production'
+        ? 'Krishnpal Singh Chouhan <contact@krishnpal.com>'
+        : 'onboarding@resend.dev',
       to: email,
       subject: 'Thank you for your message',
       html: `
