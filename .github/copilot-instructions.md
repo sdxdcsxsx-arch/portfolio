@@ -54,31 +54,84 @@ npx create-next-app@latest . --typescript --tailwind --eslint --app --use-pnpm
 ### Folder Structure
 
 ```
-hocr/
-├── app/                    # App Router routes
-│   ├── api/                # API routes
-│   ├── dashboard/          # Dashboard routes
-│   ├── documents/          # Document viewing and processing routes
-│   ├── uploadDocument/     # Document uploading routes
-│   ├── actions/            # Server Actions
-│   └── ...
-├── components/             # React components
-│   ├── ui/                 # Reusable UI components
-│   └── features/           # Feature-specific components
-├── lib/                    # Utility functions and shared code
-├── types/                  # TypeScript type definitions
-├── hooks/                  # Custom React hooks
-├── config/                 # App configuration
-└── public/                 # Static assets
+portfolio/
+├── app/                          # App Router routes and layouts
+│   ├── (sections)/              # Route groups for main sections
+│   │   ├── about/               # About page with detailed bio
+│   │   ├── projects/            # Project showcase and case studies
+│   │   ├── experience/          # Professional experience timeline
+│   │   ├── skills/              # Skills and expertise showcase
+│   │   ├── blog/                # Blog posts and articles
+│   │   └── contact/             # Contact information and form
+│   ├── api/                     # API routes for form submissions and analytics
+│   ├── globals.css              # Global styles and Tailwind imports
+│   ├── layout.tsx               # Root layout with navigation and footer
+│   ├── page.tsx                 # Homepage with hero section
+│   └── sitemap.ts               # Dynamic sitemap generation
+├── components/                   # React components
+│   ├── ui/                      # Reusable UI components (shadcn/ui)
+│   ├── sections/                # Page section components
+│   │   ├── hero/                # Hero section with introduction
+│   │   ├── about/               # About section components
+│   │   ├── projects/            # Project showcase components
+│   │   ├── skills/              # Skills visualization components
+│   │   ├── experience/          # Experience timeline components
+│   │   ├── testimonials/        # Testimonials and recommendations
+│   │   └── contact/             # Contact form and information
+│   ├── layout/                  # Layout components
+│   │   ├── navigation/          # Navigation bar and mobile menu
+│   │   ├── footer/              # Footer with links and social media
+│   │   └── theme-toggle/        # Dark/light theme switcher
+│   └── common/                  # Common utility components
+├── content/                     # Content files
+│   ├── projects/                # Project case studies (MDX)
+│   ├── blog/                    # Blog posts (MDX)
+│   ├── experience/              # Experience data (JSON/TypeScript)
+│   └── skills/                  # Skills and technologies data
+├── lib/                         # Utility functions and configurations
+│   ├── utils.ts                 # General utility functions
+│   ├── constants.ts             # App constants and configuration
+│   ├── validations.ts           # Zod schemas for form validation
+│   └── metadata.ts              # SEO metadata helpers
+├── types/                       # TypeScript type definitions
+│   ├── portfolio.ts             # Portfolio-specific types
+│   ├── content.ts               # Content and MDX types
+│   └── common.ts                # Common utility types
+├── hooks/                       # Custom React hooks
+│   ├── use-scroll-progress.ts   # Scroll progress tracking
+│   ├── use-intersection.ts      # Intersection observer hook
+│   └── use-theme.ts             # Theme management hook
+├── config/                      # Configuration files
+│   ├── site.ts                  # Site metadata and configuration
+│   ├── navigation.ts            # Navigation structure
+│   └── social.ts                # Social media links and contact info
+├── public/                      # Static assets
+│   ├── images/                  # Profile photos, project screenshots
+│   ├── icons/                   # Favicons and app icons
+│   ├── documents/               # Resume/CV files
+│   └── projects/                # Project-related media
+└── styles/                      # Additional stylesheets
+    ├── components.css           # Component-specific styles
+    └── animations.css           # Custom animation definitions
 ```
 
 ### Development Requirements
 
-- ESLint with typescript-eslint plugin
-- Prettier for code formatting
-- Prefer code splitting and small reusable components rather single big components
-- Husky for git hooks
-- Jest and React Testing Library for tests
+- ESLint with typescript-eslint plugin for code quality
+- Prettier for consistent code formatting
+- Prefer component composition and small, reusable components
+- Husky for git hooks and pre-commit validation
+- Jest and React Testing Library for component testing
+- Lighthouse CI for performance and accessibility auditing
+
+### Content Strategy
+
+- **Personal Branding**: Consistent voice, tone, and visual identity throughout
+- **SEO Optimization**: Meta tags, structured data, and semantic HTML
+- **Performance First**: Optimized images, lazy loading, and efficient rendering
+- **Accessibility**: WCAG 2.1 AA compliance with keyboard navigation and screen reader support
+- **Mobile-First Design**: Responsive layouts optimized for all device sizes
+- **Progressive Enhancement**: Core functionality works without JavaScript
 
 ## TypeScript Best Practices
 
