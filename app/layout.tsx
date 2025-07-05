@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://krishnpal.dev",
+    url: "https://krishnpal.com",
     title: "Krishnpal Singh Chouhan - Engineering Manager & AI Expert",
     description: "Technical leader with 13+ years of experience building and scaling engineering teams. Expert in AI-driven development workflows and system architecture.",
     siteName: "Krishnpal Singh Chouhan Portfolio",
@@ -79,6 +79,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#000000" />
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+      </head>
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}
       >
