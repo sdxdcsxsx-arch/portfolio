@@ -53,10 +53,18 @@ export function ContactSection() {
     setSubmitStatus("idle")
     
     try {
-      // Simulate form submission - replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      
-      console.log("Contact form submission:", values)
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(values),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to send message')
+      }
+
       setSubmitStatus("success")
       form.reset()
     } catch (error) {
