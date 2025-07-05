@@ -137,37 +137,46 @@ portfolio/
 
 ### Type Safety
 
-- Use `strict: true` in tsconfig.json
-- Avoid `any` type instead use `unknown` when type is uncertain
+- Use `strict: true` in tsconfig.json for maximum type safety
+- Avoid `any` type; use `unknown` when type is uncertain
 - Leverage TypeScript utility types: `Partial<T>`, `Pick<T>`, `Omit<T>`, `Record<K,T>`
 - Create type guards for runtime type checking:
   ```typescript
-  function isOcrResultType(value: unknown): value is OcrResultType {
-    return Object.values(OcrResultType).includes(value as OcrResultType);
+  function isValidProject(value: unknown): value is Project {
+    return typeof value === 'object' && value !== null && 'title' in value;
   }
   ```
-- always create functions with typesafe parameters
+- Always create functions with type-safe parameters:
 
 ```typescript
-interface DocumentPreviewCardParams {
+interface ProjectCardProps {
   title: string;
   description: string;
-  confidence: number;
+  technologies: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+  imageUrl: string;
 }
-function DocumentPreviewCard({
+
+function ProjectCard({
   title,
   description,
-  confidence,
-}: DocumentPreviewCardParams) {}
+  technologies,
+  liveUrl,
+  githubUrl,
+  imageUrl,
+}: ProjectCardProps) {
+  // Component implementation
+}
 ```
 
 - Use discriminated unions for state management:
   ```typescript
-  type OcrProcessState =
+  type ContactFormState =
     | { status: "idle" }
-    | { status: "processing" }
-    | { status: "error"; error: Error }
-    | { status: "success"; data: OcrResult };
+    | { status: "submitting" }
+    | { status: "error"; error: string }
+    | { status: "success"; message: string };
   ```
 
 ### Server Actions using TanStack Query
@@ -178,53 +187,52 @@ function DocumentPreviewCard({
 - Follow this pattern for type-safe server actions:
 
   ```typescript
-  // app/actions/ocr-actions.ts
+  // app/actions/contact-actions.ts
   "use server";
 
   import { z } from "zod";
-  import { db } from "@/lib/db";
+  import { sendEmail } from "@/lib/email";
 
   // Define response types using discriminated unions
-  export type OcrActionResponse<T = unknown> =
+  export type ContactActionResponse<T = unknown> =
     | { status: "success"; data: T }
     | { status: "error"; error: string };
 
   // Define validation schema
-  const UploadDocumentSchema = z.object({
-    id: z.string().optional(),
-    name: z.string().min(1).max(100),
-    fileUrl: z.string().url(),
-    language: z.string().default("eng"),
-    enhanceImage: z.boolean().default(false),
-    confidenceThreshold: z.number().min(0).max(100).default(80),
-    pageRange: z.string().optional(),
+  const ContactFormSchema = z.object({
+    name: z.string().min(2, "Name must be at least 2 characters").max(100),
+    email: z.string().email("Please enter a valid email address"),
+    subject: z.string().min(5, "Subject must be at least 5 characters").max(200),
+    message: z.string().min(10, "Message must be at least 10 characters").max(1000),
+    company: z.string().optional(),
   });
 
   // Type-safe server action
-  export async function uploadDocument(
-    data: z.infer<typeof UploadDocumentSchema>
-  ): Promise<OcrActionResponse<Document>> {
+  export async function submitContactForm(
+    data: z.infer<typeof ContactFormSchema>
+  ): Promise<ContactActionResponse<{ messageId: string }>> {
     try {
       // Validate input
-      const validated = UploadDocumentSchema.parse(data);
+      const validated = ContactFormSchema.parse(data);
 
-      // OCR processing would happen here
-      // ...processing logic...
-
-      // Database operation
-      const document = await db.document.create({
-        data: {
-          name: validated.name,
-          fileUrl: validated.fileUrl,
-          language: validated.language,
-          status: "PROCESSED",
-          userId: "current-user-id", // In production, get from auth
-        },
+      // Send email
+      const messageId = await sendEmail({
+        to: "your-email@example.com",
+        subject: `Portfolio Contact: ${validated.subject}`,
+        html: `
+          <h2>New Contact Form Submission</h2>
+          <p><strong>Name:</strong> ${validated.name}</p>
+          <p><strong>Email:</strong> ${validated.email}</p>
+          <p><strong>Company:</strong> ${validated.company || 'Not provided'}</p>
+          <p><strong>Subject:</strong> ${validated.subject}</p>
+          <p><strong>Message:</strong></p>
+          <p>${validated.message}</p>
+        `,
       });
 
-      return { status: "success", data: document };
+      return { status: "success", data: { messageId } };
     } catch (error) {
-      console.error("Document processing failed:", error);
+      console.error("Contact form submission failed:", error);
 
       if (error instanceof z.ZodError) {
         return {
@@ -235,7 +243,7 @@ function DocumentPreviewCard({
         };
       }
 
-      return { status: "error", error: "Failed to process document" };
+      return { status: "error", error: "Failed to send message. Please try again." };
     }
   }
   ```
@@ -243,58 +251,64 @@ function DocumentPreviewCard({
 - Client-side implementation with TanStack Query:
 
   ```typescript
-  // components/features/ocr/process-document-form.tsx
+  // components/sections/contact/contact-form.tsx
   "use client";
 
-  import { useMutation, useQueryClient } from "@tanstack/react-query";
-  import { uploadDocument } from "@/app/actions/ocr-actions";
+  import { useMutation } from "@tanstack/react-query";
+  import { submitContactForm } from "@/app/actions/contact-actions";
   import { useForm } from "react-hook-form";
   import { zodResolver } from "@hookform/resolvers/zod";
   import { z } from "zod";
-  import { toast } from "@/components/ui/toast";
+  import { toast } from "@/components/ui/use-toast";
 
   // Match the schema used in server action
   const formSchema = z.object({
-    name: z.string().min(1, "Document name is required").max(100),
-    fileUrl: z.string().url("Valid file URL is required"),
-    language: z.string().default("eng"),
-    enhanceImage: z.boolean().default(false),
-    confidenceThreshold: z.number().min(0).max(100).default(80),
-    pageRange: z.string().optional(),
+    name: z.string().min(2, "Name must be at least 2 characters").max(100),
+    email: z.string().email("Please enter a valid email address"),
+    subject: z.string().min(5, "Subject must be at least 5 characters").max(200),
+    message: z.string().min(10, "Message must be at least 10 characters").max(1000),
+    company: z.string().optional(),
   });
 
   type FormValues = z.infer<typeof formSchema>;
 
-  export function UploadDocumentForm() {
-    const queryClient = useQueryClient();
+  export function ContactForm() {
     const form = useForm<FormValues>({
       resolver: zodResolver(formSchema),
       defaultValues: {
         name: "",
-        fileUrl: "",
-        language: "eng",
-        enhanceImage: false,
-        confidenceThreshold: 80,
+        email: "",
+        subject: "",
+        message: "",
+        company: "",
       },
     });
 
     // Setup mutation with proper typing
     const mutation = useMutation({
-      mutationFn: processDocument,
+      mutationFn: submitContactForm,
       onSuccess: (data) => {
         if (data.status === "success") {
-          // Invalidate queries to refetch data
-          queryClient.invalidateQueries({ queryKey: ["documents"] });
-          toast.success("Document processed successfully");
+          toast({
+            title: "Message sent successfully!",
+            description: "Thank you for reaching out. I'll get back to you soon.",
+          });
+          form.reset();
         } else {
-          // Handle validation or other expected errors
-          toast.error(data.error);
+          toast({
+            title: "Error",
+            description: data.error,
+            variant: "destructive",
+          });
         }
       },
       onError: (error: Error) => {
-        // Handle unexpected errors
-        console.error("OCR processing error:", error);
-        toast.error("An unexpected error occurred during processing");
+        console.error("Contact form error:", error);
+        toast({
+          title: "Error",
+          description: "An unexpected error occurred. Please try again.",
+          variant: "destructive",
+        });
       },
     });
 
@@ -303,17 +317,15 @@ function DocumentPreviewCard({
     };
 
     return (
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        {/* Form fields... */}
-        <button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? "Processing..." : "Process Document"}
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        {/* Form fields implementation */}
+        <button 
+          type="submit" 
+          disabled={mutation.isPending}
+          className="w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+        >
+          {mutation.isPending ? "Sending..." : "Send Message"}
         </button>
-
-        {mutation.isError && (
-          <div className="text-red-500">
-            {mutation.error.message || "An error occurred"}
-          </div>
-        )}
       </form>
     );
   }
@@ -322,106 +334,81 @@ function DocumentPreviewCard({
 - Type guard for response handling as client side utility:
 
   ```typescript
-  // Type guard to check successful response
-  function isSuccessResponse<T>(
-    response: OcrActionResponse<T>
+  // lib/response-utils.ts
+  export function isSuccessResponse<T>(
+    response: ContactActionResponse<T>
   ): response is { status: "success"; data: T } {
     return response.status === "success";
   }
 
-  // Usage example in a component or hook
-  import { isSuccessResponse, isErrorResponse } from "@/lib/response-utils";
-  import { processServerAction } from "@/app/actions/sample-actions";
+  export function isErrorResponse<T>(
+    response: ContactActionResponse<T>
+  ): response is { status: "error"; error: string } {
+    return response.status === "error";
+  }
 
-  const handleSubmit = async (formData) => {
-    const result = await processServerAction(formData);
+  // Usage example in a component or hook
+  import { isSuccessResponse } from "@/lib/response-utils";
+  import { submitContactForm } from "@/app/actions/contact-actions";
+
+  const handleSubmit = async (formData: ContactFormData) => {
+    const result = await submitContactForm(formData);
 
     if (isSuccessResponse(result)) {
       // TypeScript knows result.data is available here
-      router.push(`/path/${result.data.id}`);
+      showSuccessMessage(result.data.messageId);
     } else {
       // TypeScript knows result.error is available here
-      setError(result.error);
-      // or throw new Error(result.error);
+      showErrorMessage(result.error);
     }
   };
   ```
 
-- Error handling with TanStack Query's error boundaries:
-
-  ```typescript
-  import { QueryErrorResetBoundary } from "@tanstack/react-query";
-  import { ErrorBoundary } from "react-error-boundary";
-
-  function DocumentProcessingPage() {
-    return (
-      <QueryErrorResetBoundary>
-        {({ reset }) => (
-          <ErrorBoundary
-            onReset={reset}
-            fallbackRender={({ error, resetErrorBoundary }) => (
-              <div className="error-container">
-                <h2>Something went wrong during OCR processing!</h2>
-                <pre>{error.message}</pre>
-                <button onClick={() => resetErrorBoundary()}>Try again</button>
-              </div>
-            )}
-          >
-            <DocumentProcessingContent />
-          </ErrorBoundary>
-        )}
-      </QueryErrorResetBoundary>
-    );
-  }
-  ```
-
 ### Form Implementation
 
-- Use `react-hook-form` with zod validation for OCR processing forms
-- Implement controlled inputs with immediate feedback for OCR parameters
-- Persist form state during navigation between document pages
-- Add auto-save functionality for document editing sessions
-- Example pattern for OCR processing form:
+- Use `react-hook-form` with zod validation for contact forms and newsletter subscriptions
+- Implement controlled inputs with immediate feedback for user interactions
+- Persist form state during navigation between sections
+- Add auto-save functionality for blog comment drafts
+- Example pattern for contact form:
 
   ```typescript
-  interface OcrProcessFormValues {
-    documentName: string;
-    ocrLanguage: string;
-    confidenceThreshold: number;
-    enhanceImage: boolean;
-    pageSelection: "all" | "custom";
-    customPageRange?: string;
-    // other OCR-specific fields...
+  interface ContactFormValues {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+    company?: string;
+    projectBudget?: "under-10k" | "10k-25k" | "25k-50k" | "50k-plus";
+    timeline?: "asap" | "1-3-months" | "3-6-months" | "flexible";
+    services: Array<"web-development" | "consulting" | "design" | "maintenance">;
   }
 
-  const ocrProcessFormSchema = z.object({
-    documentName: z.string().min(1, "Document name is required").max(100),
-    ocrLanguage: z.string().min(1, "OCR language is required").default("eng"),
-    confidenceThreshold: z.number().min(0).max(100).default(80),
-    enhanceImage: z.boolean().default(false),
-    pageSelection: z.enum(["all", "custom"]).default("all"),
-    customPageRange: z
-      .string()
-      .optional()
-      .refine((val) => !val || /^(\d+)(-\d+)?(,\s*\d+(-\d+)?)*$/.test(val), {
-        message: "Invalid page range format (e.g. 1-3,5,7-9)",
-      }),
-    // other validations...
+  const contactFormSchema = z.object({
+    name: z.string().min(2, "Name must be at least 2 characters").max(100),
+    email: z.string().email("Please enter a valid email address"),
+    subject: z.string().min(5, "Subject must be at least 5 characters").max(200),
+    message: z.string().min(10, "Message must be at least 10 characters").max(1000),
+    company: z.string().max(100).optional(),
+    projectBudget: z.enum(["under-10k", "10k-25k", "25k-50k", "50k-plus"]).optional(),
+    timeline: z.enum(["asap", "1-3-months", "3-6-months", "flexible"]).optional(),
+    services: z.array(z.enum(["web-development", "consulting", "design", "maintenance"])).min(1, "Please select at least one service"),
   });
 
-  function OcrProcessForm() {
-    const form = useForm<OcrProcessFormValues>({
-      resolver: zodResolver(ocrProcessFormSchema),
+  function ContactForm() {
+    const form = useForm<ContactFormValues>({
+      resolver: zodResolver(contactFormSchema),
       defaultValues: {
-        documentName: "",
-        ocrLanguage: "eng",
-        confidenceThreshold: 80,
-        enhanceImage: false,
-        pageSelection: "all",
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+        company: "",
+        services: [],
       },
     });
 
-    // Form implementation with OCR-specific logic...
+    // Form implementation with portfolio-specific logic...
   }
   ```
 
@@ -480,52 +467,62 @@ function DocumentPreviewCard({
 
 - Mobile-first approach using Tailwind breakpoints
 - Layouts:
-  - Mobile (< 640px): Single column, collapsible sections
-  - Tablet (640px - 1024px): Two columns, sidebar navigation
-  - Desktop (> 1024px): Three columns, full dashboard view
+  - Mobile (< 640px): Single column, collapsible navigation, stack-based content
+  - Tablet (640px - 1024px): Two columns, sidebar navigation, card-based layouts
+  - Desktop (> 1024px): Multi-column layouts, full-width hero sections, grid-based showcases
 - Touch targets minimum 44×44 pixels on mobile
-- Swipe gestures for common actions on mobile
+- Swipe gestures for project galleries and testimonials on mobile
+- Smooth scrolling navigation between sections
 
 ### Error Handling
 
 - Form validation errors with field-level feedback
+- Contact form submission status with clear success/error messaging
+- Graceful degradation for JavaScript-disabled browsers
 - API error responses with typed error objects:
 
   ```typescript
-  // Define error types
-  type ApiError =
-    | { code: "UNAUTHORIZED"; message: string }
+  // Define error types for portfolio features
+  type PortfolioApiError =
+    | { code: "CONTACT_FORM_ERROR"; message: string }
     | {
         code: "VALIDATION_ERROR";
         message: string;
         fields: Record<string, string>;
       }
-    | { code: "SERVER_ERROR"; message: string };
+    | { code: "EMAIL_SERVICE_ERROR"; message: string }
+    | { code: "RATE_LIMIT_ERROR"; message: string; retryAfter: number };
 
-  // Type-safe error handling
+  // Type-safe error handling for contact forms
   try {
-    const data = await apiCall();
+    const result = await submitContactForm(formData);
     // Handle success
   } catch (error) {
-    if (isApiError(error)) {
+    if (isPortfolioApiError(error)) {
       switch (error.code) {
-        case "UNAUTHORIZED":
-          // Handle unauthorized
+        case "CONTACT_FORM_ERROR":
+          showErrorMessage("Failed to send message. Please try again.");
           break;
         case "VALIDATION_ERROR":
-          // Handle validation errors with field specificity
+          // Handle field-specific validation errors
+          Object.entries(error.fields).forEach(([field, message]) => {
+            setFieldError(field, message);
+          });
           break;
-        case "SERVER_ERROR":
-          // Handle server error
+        case "EMAIL_SERVICE_ERROR":
+          showErrorMessage("Email service is temporarily unavailable.");
+          break;
+        case "RATE_LIMIT_ERROR":
+          showErrorMessage(`Too many requests. Please wait ${error.retryAfter} seconds.`);
           break;
       }
     }
   }
   ```
 
-- Global error boundary components
-- Fallback UI components for each major feature
-- Offline detection and data synchronization
+- Global error boundary components for section-specific failures
+- Fallback UI components for each major portfolio section
+- Loading states and skeleton components for smooth user experience
 
 ### Accessibility Requirements
 
@@ -540,9 +537,10 @@ function DocumentPreviewCard({
 ## Performance Optimization
 
 - Component code splitting with dynamic imports
-- Image optimization with Next/Image
-- Incremental Static Regeneration where applicable
-- Memoization of expensive calculations
-- Virtualized lists for large datasets
-- Optimistic UI updates for immediate feedback
-- Minimum contrast ratio of 4.5:1 for text
+- Image optimization with Next/Image for project screenshots and profile photos
+- Incremental Static Regeneration for blog posts and project updates
+- Memoization of expensive calculations for skill visualizations
+- Virtualized lists for large project portfolios
+- Optimistic UI updates for contact form submissions
+- Preloading critical assets and fonts for improved Core Web Vitals
+- Lazy loading for non-critical sections below the fold
