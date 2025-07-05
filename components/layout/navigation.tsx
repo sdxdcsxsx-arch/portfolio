@@ -9,7 +9,13 @@ import Link from "next/link"
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const { theme, setTheme } = useTheme()
+
+  // Handle mounting
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   // Handle scroll effect
   useEffect(() => {
@@ -95,10 +101,14 @@ export function Navigation() {
               className="p-2 rounded-lg border border-border hover:bg-muted transition-colors"
               aria-label="Toggle theme"
             >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4" />
+              {mounted ? (
+                theme === "dark" ? (
+                  <Sun className="w-4 h-4" />
+                ) : (
+                  <Moon className="w-4 h-4" />
+                )
               ) : (
-                <Moon className="w-4 h-4" />
+                <div className="w-4 h-4" /> // Placeholder with same dimensions
               )}
             </button>
 
@@ -155,16 +165,20 @@ export function Navigation() {
                   onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
                   className="flex items-center gap-2 p-2 rounded-lg border border-border hover:bg-muted transition-colors"
                 >
-                  {theme === "dark" ? (
-                    <>
-                      <Sun className="w-4 h-4" />
-                      <span className="text-sm">Light</span>
-                    </>
+                  {mounted ? (
+                    theme === "dark" ? (
+                      <>
+                        <Sun className="w-4 h-4" />
+                        <span className="text-sm">Light</span>
+                      </>
+                    ) : (
+                      <>
+                        <Moon className="w-4 h-4" />
+                        <span className="text-sm">Dark</span>
+                      </>
+                    )
                   ) : (
-                    <>
-                      <Moon className="w-4 h-4" />
-                      <span className="text-sm">Dark</span>
-                    </>
+                    <div className="w-4 h-4" /> // Placeholder during SSR
                   )}
                 </button>
 
