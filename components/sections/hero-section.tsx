@@ -3,14 +3,15 @@
 import { motion } from "framer-motion"
 import { ArrowRight, Download, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react"
 import Link from "next/link"
+import Image from "next/image"
 
 export function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/20 to-background overflow-hidden">
+    <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-[#faf5d1]/10 via-background to-background overflow-hidden">
       {/* Background Animation */}
       <div className="absolute inset-0 opacity-20">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-[#d0ba94]/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#faf5d1]/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
       </div>
 
       <div className="container mx-auto px-6 py-20 relative z-10">
@@ -28,9 +29,9 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.6 }}
-              className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium"
+              className="inline-flex items-center gap-2 bg-[#d0ba94]/10 text-[#d0ba94] px-4 py-2 rounded-full text-sm font-medium"
             >
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <div className="w-2 h-2 bg-[#d0ba94] rounded-full animate-pulse"></div>
               Available for Engineering Leadership Roles
             </motion.div>
 
@@ -43,14 +44,14 @@ export function HeroSection() {
                 className="text-5xl md:text-6xl lg:text-7xl font-bold text-foreground leading-tight"
               >
                 Krishnpal Singh
-                <span className="block text-primary">Chouhan</span>
+                <span className="block text-[#d0ba94]">Chouhan</span>
               </motion.h1>
               
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.6 }}
-                className="text-xl md:text-2xl text-muted-foreground font-medium"
+                className="text-xl md:text-2xl text-[#d0ba94]/80 font-medium"
               >
                 Engineering Manager – Full Stack | AI System Design Expert
               </motion.p>
@@ -76,16 +77,16 @@ export function HeroSection() {
               transition={{ delay: 0.6, duration: 0.6 }}
               className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4"
             >
-              <div className="text-center p-4 bg-card rounded-lg border">
-                <div className="text-2xl font-bold text-primary">13+</div>
+              <div className="text-center p-4 bg-[#faf5d1]/5 rounded-lg border border-[#d0ba94]/20">
+                <div className="text-2xl font-bold text-[#d0ba94]">13+</div>
                 <div className="text-sm text-muted-foreground">Years Experience</div>
               </div>
-              <div className="text-center p-4 bg-card rounded-lg border">
-                <div className="text-2xl font-bold text-primary">10+</div>
+              <div className="text-center p-4 bg-[#faf5d1]/5 rounded-lg border border-[#d0ba94]/20">
+                <div className="text-2xl font-bold text-[#d0ba94]">10+</div>
                 <div className="text-sm text-muted-foreground">Engineers Managed</div>
               </div>
-              <div className="text-center p-4 bg-card rounded-lg border">
-                <div className="text-2xl font-bold text-primary">5-10×</div>
+              <div className="text-center p-4 bg-[#faf5d1]/5 rounded-lg border border-[#d0ba94]/20">
+                <div className="text-2xl font-bold text-[#d0ba94]">5-10×</div>
                 <div className="text-sm text-muted-foreground">Productivity Boost</div>
               </div>
             </motion.div>
@@ -120,7 +121,7 @@ export function HeroSection() {
             >
               <Link
                 href="#contact"
-                className="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 px-6 py-3 rounded-full font-medium transition-all duration-300 group"
+                className="inline-flex items-center gap-2 bg-[#d0ba94] text-[#fff] hover:bg-[#d0ba94]/90 px-6 py-3 rounded-full font-medium transition-all duration-300 group"
               >
                 Let&apos;s Connect
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -159,19 +160,20 @@ export function HeroSection() {
             transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
             className="relative"
           >
-            {/* Professional Avatar Placeholder */}
+            {/* Professional Photo */}
             <div className="relative w-full max-w-md mx-auto">
-              <div className="aspect-square bg-gradient-to-br from-primary/20 to-secondary/20 rounded-3xl p-8 border-2 border-border/50">
-                <div className="w-full h-full bg-muted/30 rounded-2xl flex items-center justify-center">
-                  <div className="text-center space-y-4">
-                    <div className="w-32 h-32 bg-primary/20 rounded-full mx-auto flex items-center justify-center">
-                      <div className="text-4xl font-bold text-primary">KC</div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="text-sm text-muted-foreground">Professional Photo</div>
-                      <div className="text-xs text-muted-foreground">Engineering Manager</div>
-                    </div>
-                  </div>
+              <div className="aspect-square bg-gradient-to-br from-[#d0ba94]/20 to-[#faf5d1]/30 rounded-3xl p-8 border-2 border-[#d0ba94]/20">
+                <div className="relative w-full h-full rounded-2xl overflow-hidden group">
+                  <Image
+                    src="/images/krishnpal-profile.jpg"
+                    alt="Krishnpal Singh Chouhan - Engineering Manager"
+                    fill
+                    className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 768px) 100vw, 400px"
+                    priority
+                  />
+                  {/* Professional overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 </div>
               </div>
               
