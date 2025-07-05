@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Search, Download, Calendar, Filter } from 'lucide-react';
+import { Search, Download } from 'lucide-react';
 
 type Submission = {
   id: number;
